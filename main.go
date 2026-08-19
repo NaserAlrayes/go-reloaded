@@ -27,5 +27,19 @@ func main() {
 		return
 	}
 
-	
+	words := strings.Fields(string(data))
+	out := []string{}
+
+	for i := 0; i < len(words); i++ {
+		if words[i] == "(up)" {
+			if len(out) > 0 {
+				out[len(out)-1] = strings.ToUpper(out[len(out)-1])
+			}
+			continue
+		}
+		out = append(out, words[i])
+	}
+
+	result := strings.Join(out, " ")
+	err = os.WriteFile(outputFile, []byte(result), 0o644)
 }
