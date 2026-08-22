@@ -43,3 +43,5 @@ func main() {
 	result := strings.Join(out, " ")
 	err = os.WriteFile(outputFile, []byte(result), 0o644)
 }
+
+// asdfdsfsdf
