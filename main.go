@@ -10,38 +10,34 @@ func main() {
 	if len(os.Args) != 3 {
 		fmt.Fprintln(os.Stderr, "usage: go run . <input file> <output file>")
 		os.Exit(1)
-
 	}
-	inputFile := os.Args[1]
-	outputFile := os.Args[2]
 
-	data, err := os.ReadFile(inputFile)
+	if !strings.HasSuffix(os.Args[1], ".txt") || !strings.HasSuffix(os.Args[2], ".txt") {
+		fmt.Fprintln(os.Stderr, "error: both files must have a .txt extension")
+		os.Exit(1)
+	}
+
+	data, err := os.ReadFile(os.Args[1])
 	if err != nil {
-		fmt.Println("could not read file:", err)
-		return
+		fmt.Fprintln(os.Stderr, "could not read file:", err)
+		os.Exit(1)
 	}
 
-	err = os.WriteFile(outputFile, data, 0o644)
-	if err != nil {
-		fmt.Println("could not write file:", err)
-		return
+	text := string(data)
+
+	if len(text) > 1000000 {
+		fmt.Fprintf(os.Stderr, "error: input is %d characters, limit is %d\n", len(text), 1000000)
+		os.Exit(1)
+	}
+	if bad, ok := findNonASCII(text); !ok {
+		fmt.Fprintf(os.Stderr, "error: input must be ASCII only, found %q\n", bad)
+		os.Exit(1)
 	}
 
-	words := strings.Fields(string(data))
-	out := []string{}
+	result := transform(text)
 
-	for i := 0; i < len(words); i++ {
-		if words[i] == "(up)" {
-			if len(out) > 0 {
-				out[len(out)-1] = strings.ToUpper(out[len(out)-1])
-			}
-			continue
-		}
-		out = append(out, words[i])
+	if err := os.WriteFile(os.Args[2], []byte(result), 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, "could not write file:", err)
+		os.Exit(1)
 	}
-
-	result := strings.Join(out, " ")
-	err = os.WriteFile(outputFile, []byte(result), 0o644)
 }
-
-// asdfdsfsdf
