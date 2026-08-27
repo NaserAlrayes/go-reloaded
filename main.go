@@ -29,6 +29,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "error: input is %d characters, limit is %d\n", len(text), 1000000)
 		os.Exit(1)
 	}
+
 	if bad, ok := findNonASCII(text); !ok {
 		fmt.Fprintf(os.Stderr, "error: input must be ASCII only, found %q\n", bad)
 		os.Exit(1)
